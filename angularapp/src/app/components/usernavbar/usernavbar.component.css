@@ -1,0 +1,19 @@
+.navbar-brand {
+  color: #0d6efd !important; /* Bootstrap primary blue */
+}
+
+.navbar-nav .nav-link {
+  transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: #0d6efd !important;
+}
+
+.navbar-nav .active {
+  font-weight: bold;
+  color: #0d6efd !important;
+}
+li{
+  font-weight: 200;
+}

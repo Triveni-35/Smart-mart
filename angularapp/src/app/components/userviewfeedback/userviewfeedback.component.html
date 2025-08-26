@@ -1,0 +1,111 @@
+<div class="container py-4 user-feedback-container">
+  <h2 class="mb-4">😉 My Feedbacks </h2>
+
+  <ng-container *ngIf="isLoading; else feedbackContent">
+    <div class="d-flex justify-content-center align-items-center" style="height: 100px;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #feedbackContent>
+    <div *ngIf="errorMessage && feedbackList.length === 0" class="alert alert-info text-center">
+      {{ errorMessage }}
+    </div>
+
+    <div class="row mb-3 align-items-end">
+      <div class="col-md-5">
+        <label for="search" class="form-label">Search</label>
+        <input
+          id="search"
+          type="text"
+          class="form-control"
+          placeholder="🔎 Enter keyword..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+        />
+      </div>
+      <div class="col-md-4">
+        <label for="sort" class="form-label">Sort by Rating</label>
+        <select id="sort" class="form-select" [(ngModel)]="sortOption" (change)="onSortChange()">
+          <option value="none">None</option>
+          <option value="asc">Least to Highest</option>
+          <option value="desc">Highest to Least</option>
+        </select>
+      </div>
+      <div class="col-md-3 text-end">
+        <button class="btn btn-success mt-3" (click)="navigateToAddFeedback()">
+          Add Feedback
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage && filteredFeedbackList.length === 0" class="text-muted">
+      No feedback available.
+    </div>
+
+    <div class="table-responsive">
+      <table *ngIf="filteredFeedbackList.length > 0"
+        class="table table-bordered table-hover table-striped text-center align-middle rounded-3 overflow-hidden">
+        <thead class="table-dark text-light">
+          <tr>
+            <th>ID</th>
+            <th>Message</th>
+            <th>Reaction</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let feedback of filteredFeedbackList; let i = index"
+            [ngClass]="{ 'bg-dark text-light': i % 2 === 0, 'bg-secondary text-light': i % 2 !== 0 }">
+            <td>{{ i + 1 }}</td>
+            <td>{{ feedback.message }}</td>
+            <td>
+              <span class="fs-4" [title]="'User reaction'">
+                {{ emojiReactions[feedback.rating - 1] }}
+              </span>
+            </td>
+            <td>
+              <button type="button" class="btn btn-sm btn-outline-danger"
+                (click)="openDeleteModal(feedback.feedbackId!)">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </ng-template>
+
+  <div *ngIf="isDeleteModalOpen" class="modal fade show d-block fade-scale-modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light shadow-lg">
+        <div class="modal-header border-0">
+          <h5 class="modal-title">
+            <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Confirm Delete
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()"></button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete this feedback?</p>
+          <div class="text-end">
+            <button class="btn btn-danger me-2" [disabled]="isLoading" (click)="confirmDelete()">
+              <ng-container *ngIf="!isdelLoading">
+                <i class="bi bi-trash me-2"></i>Delete
+              </ng-container>
+              <ng-container *ngIf="isdelLoading">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                deleting..
+              </ng-container>
+            </button>
+            <button class="btn btn-secondary" (click)="closeDeleteModal()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop fade show" *ngIf="isDeleteModalOpen"></div>
+</div>

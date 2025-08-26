@@ -1,0 +1,103 @@
+<div class="container py-4 admin-feedback-container text-center">
+  <h2 class="mb-4">Feedback Details</h2>
+
+  <ng-container *ngIf="isLoading; else feedbackContent">
+    <div class="d-flex justify-content-center align-items-center" style="height: 100px;">
+      <div class="spinner-border text-primary" role="status" aria-label="Loading feedback">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #feedbackContent>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!errorMessage">
+      <div class="row mb-3 ">
+        <div class="col-md-6">
+          <input type="text" class="form-control" placeholder=" 🔎 Search by username or message" [(ngModel)]="searchTerm"
+            (input)="applyFilters()" aria-label="Search feedback" />
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="selectedRating" (change)="applyFilters()"
+            aria-label="Filter by rating">
+            <option *ngFor="let rating of ratingOptions" [ngValue]="rating">
+              {{ rating === 'All' ? 'All Ratings' : rating }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table *ngIf="filteredFeedbackList.length > 0"
+          class="table table-hover table-bordered text-light rounded-3 overflow-hidden">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>User Name</th>
+              <th>Feedback</th>
+              <th>Reaction</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let feedback of filteredFeedbackList; let i = index"
+              [ngClass]="{ 'bg-dark': i % 2 === 0, 'bg-secondary': i % 2 !== 0 }">
+              <td>{{ i + 1 }}</td>
+              <td>{{ getUsername(feedback.user) }}</td>
+              <td>{{ feedback.message }}</td>
+              <td class="fs-4" [title]="'Rating: ' + feedback.rating">
+                {{ getEmoji(feedback.rating) }}
+              </td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-info" (click)="openUserModal(feedback.user)">
+                  Show Profile
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="filteredFeedbackList.length === 0" class="text-muted">
+        No feedback matches your criteria.
+      </div>
+    </div>
+  </ng-template>
+</div>
+
+<div class="modal fade show d-block fade-scale-model" tabindex="-1" role="dialog" *ngIf="isModalOpen">
+  <div class="modal-dialog modal-dialog-centered modal-lg " style="width: 50vw;" role="document">
+    <div class="modal-content bg-dark text-light border-secondary shadow-lg">
+      <div class="modal-header" style="background: linear-gradient(45deg, #212529, #2d3033);">
+        <h5 class="modal-title text-white">
+          <i class="bi bi-person-circle me-2"></i>User Profile
+        </h5>
+        <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeUserModal()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-7">
+            <p><strong>User ID:</strong> {{ selectedUser?.userId }}</p>
+            <p><strong>Username:</strong> {{ selectedUser?.username }}</p>
+            <p><strong>Email:</strong> {{ selectedUser?.email }}</p>
+            <p><strong>Mobile Number:</strong> {{ selectedUser?.mobileNumber }}</p>
+          </div>
+
+          <div class="col-md-5">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQScrsckNDJWgUyrA72mJ7Bo1y6kH9ngEKN7g&s"
+              alt="" style="border-radius: 50%;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show" *ngIf="isModalOpen"></div>
+
+
+<div class="modal-backdrop fade show" *ngIf="isModalOpen"></div>

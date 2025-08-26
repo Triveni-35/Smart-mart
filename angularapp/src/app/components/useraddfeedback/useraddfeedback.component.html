@@ -1,0 +1,68 @@
+<div class="container py-4 feedback-form-container">
+  <h2 class="mb-4 text-center text-dark">📝 Feedback</h2>
+
+  <div *ngIf="!isUserLoggedIn" class="alert alert-danger text-center">
+    {{ errorMessage }}
+  </div>
+
+  <form *ngIf="isUserLoggedIn" [formGroup]="feedbackForm" (ngSubmit)="onSubmit()" novalidate class="bg-dark text-light p-4 rounded shadow-sm">
+
+    <div class="mb-3">
+      <label for="message" class="form-label fw-semibold text-info">
+        <i class="bi bi-chat-left-text me-1"></i> Message
+      </label>
+      <textarea
+        id="message"
+        class="form-control bg-light text-dark"
+        formControlName="message"
+        rows="4"
+        placeholder="Enter your feedback"
+      ></textarea>
+      <div *ngIf="feedbackForm.get('message')?.invalid && feedbackForm.get('message')?.touched" class="text-danger mt-1">
+        <small><i class="bi bi-exclamation-circle me-1"></i>Message is required.</small>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold text-info">
+        <i class="bi bi-emoji-smile me-1"></i> Select Your Reaction
+      </label>
+      <div class="d-flex gap-3 flex-wrap">
+        <button
+          type="button"
+          class="btn btn-outline-light border border-secondary"
+          *ngFor="let reaction of emojiReactions"
+          [class.active]="isSelected(reaction.rating)"
+          (click)="selectRating(reaction.rating)"
+          [attr.aria-label]="reaction.label"
+        >
+          <span class="fs-4">{{ reaction.emoji }}</span>
+        </button>
+      </div> 
+      <div *ngIf="feedbackForm.get('rating')?.invalid && feedbackForm.get('rating')?.touched" class="text-danger mt-2">
+        <small><i class="bi bi-exclamation-circle me-1"></i>Please select a reaction.</small>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end mt-4">
+      <button type="submit" class="btn btn-success px-4" [disabled]="feedbackForm.invalid">
+        <ng-container *ngIf="!isLoading">
+          <i class="bi bi-send me-1"></i> Submit
+        </ng-container>
+        <ng-container *ngIf="isLoading">
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Submitting...
+        </ng-container>
+
+      </button>
+      
+      <button type="button" class="btn btn-secondary px-4" routerLink="/user/feedbacks">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Cancel
+      </button>
+    </div>
+  </form>
+
+  <div *ngIf="errorMessage && isUserLoggedIn" class="alert alert-warning mt-3 text-center">
+    {{ errorMessage }}
+  </div>
+</div>

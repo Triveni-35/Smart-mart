@@ -1,0 +1,106 @@
+<div class="container mt-3 mb-2 slide-in-left">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-dark text-white rounded-top-4">
+      <h4 class="mb-0">
+        <i class="bi bi-plus-circle me-2"></i>Add New Product
+      </h4>
+    </div>
+    <div class="card-body bg-light rounded-bottom-4">
+      
+      <div *ngIf="errorMessage" class="alert alert-danger mt-2 rounded-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+      </div>
+      
+      <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label for="name" class="form-label text-dark">
+              <i class="bi bi-tag-fill me-1 text-primary"></i>Product Name
+            </label>
+            <input type="text" id="name" class="form-control rounded-3" formControlName="name"
+              placeholder="Enter product name" />
+
+            <div *ngIf="productForm.controls.name?.touched && productForm.controls.name?.errors" class="text-danger small mt-1">
+              <div *ngIf="productForm.controls.name?.errors['required']">
+                <i class="bi bi-exclamation-circle me-1"></i>Name is required.
+              </div>
+              <div *ngIf="productForm.controls.name?.errors['pattern']">
+                <i class="bi bi-exclamation-circle me-1"></i>Only letters, numbers, and spaces allowed (3–100 characters).
+              </div>
+            </div>
+            
+          </div>
+
+          <div class="col-md-6">
+            <label for="category" class="form-label text-dark">
+              <i class="bi bi-list-ul me-1 text-primary"></i>Category
+            </label>
+            <select id="category" class="form-select rounded-3" formControlName="category">
+              <option value="">Select Category</option>
+              <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+            </select>
+            <div *ngIf="productForm.controls.category?.touched && productForm.controls.category?.invalid"
+              class="text-danger small mt-1">
+              <i class="bi bi-exclamation-circle me-1"></i>Category is required.
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <label for="description" class="form-label text-dark">
+              <i class="bi bi-card-text me-1 text-primary"></i>Description
+            </label>
+            <textarea id="description" class="form-control rounded-3" formControlName="description" rows="2"
+              placeholder="Enter product description"></textarea>
+            <div *ngIf="productForm.controls.description?.touched && productForm.controls.description?.invalid"
+              class="text-danger small mt-1">
+              <i class="bi bi-exclamation-circle me-1"></i>Description is required.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="price" class="form-label text-dark">
+              <i class="bi bi-currency-rupee me-1 text-primary"></i>Price
+            </label>
+            <input type="number" id="price" class="form-control rounded-3" formControlName="price"
+              placeholder="Enter price" />
+            <div *ngIf="productForm.controls.price?.touched && productForm.controls.price?.invalid"
+              class="text-danger small mt-1">
+              <i class="bi bi-exclamation-circle me-1"></i>Valid price is required.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="stock" class="form-label text-dark">
+              <i class="bi bi-box-seam me-1 text-primary"></i>Stock
+            </label>
+            <input type="number" id="stock" class="form-control rounded-3" formControlName="stock"
+              placeholder="Enter stock quantity" />
+            <div *ngIf="productForm.controls.stock?.touched && productForm.controls.stock?.invalid"
+              class="text-danger small mt-1">
+              <i class="bi bi-exclamation-circle me-1"></i>Valid stock quantity is required.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="image" class="form-label text-dark">
+              <i class="bi bi-image-fill me-1 text-primary"></i>Product Image
+            </label>
+            <input type="file" id="image" class="form-control rounded-3" (change)="onImageChange($event)" />
+          </div>
+
+          <div class="col-md-6 d-flex align-items-center justify-content-center">
+            <img *ngIf="productForm.value.photoImage" [src]="productForm.value.photoImage" alt="Product"
+              class="img-fluid rounded-3 border" style="max-height: 120px; object-fit: cover;" />
+          </div>
+        </div>
+
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-success px-4 rounded-pill">
+            <i class="bi bi-check-circle me-1"></i> Add Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+.loading-icon {
+  font-size: 3rem;
+  animation: floatAround 2.5s infinite ease-in-out;
+  display: inline-block;
+}
+
+@keyframes floatAround {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(20px, -40px) rotate(15deg);
+  }
+
+  50% {
+    transform: translate(-20px, 20px) rotate(-15deg);
+  }
+
+  75% {
+    transform: translate(20px, 20px) rotate(10deg);
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+.modal-backdrop.show {
+  backdrop-filter: blur(5px);
+}
+
+.modal.fade {
+  background-color: rgba(0, 0, 0, 0.5);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1050;
+}

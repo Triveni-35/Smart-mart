@@ -1,0 +1,13 @@
+<h2 class="title">Meet the Smart-Mart Team</h2>
+<p class="subtitle">We’re not just developers — we’re dreamers, builders, and problem-solvers who turned Smart-Mart into reality.</p>
+<div class="card-grid">
+  <div class="team-card" *ngFor="let member of teamMembers">
+    <div class="photo-placeholder">{{ member.name.charAt(0) }}</div>
+    <h3 class="member-name">{{ member.name }}</h3>
+    <div class="social-icons">
+      <a href="#" class="icon" title="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="#" class="icon" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+      <a href="#" class="icon" title="Facebook"><i class="bi bi-facebook"></i></a>
+    </div>
+  </div>
+</div>

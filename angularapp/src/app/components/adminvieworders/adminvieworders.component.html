@@ -1,0 +1,164 @@
+<!--Adding filter for orders-->
+<div class="container my-4">
+  <div class="card shadow-sm border-0 p-4 bg-light rounded-4">
+    <h5 class="mb-4 fw-semibold text-primary">📦 Filter Orders by Status</h5>
+
+    <div class="row g-3 align-items-end">
+      <!-- Status Dropdown -->
+      <div class="col-md-6">
+        <label for="orderStatusFilter" class="form-label">Select Status</label>
+        <select id="orderStatusFilter"
+                class="form-select form-select-sm"
+                [(ngModel)]="orderStatustoFilter">
+          <option value="">All</option>
+          <option *ngFor="let status of orderStatusOptions" [value]="status">
+            {{ status }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Filter Button -->
+      <div class="col-md-6 text-md-start text-center">
+        <button class="btn btn-outline-primary btn-sm w-50 w-md-auto"
+                (click)="getOrdersByStatus(orderStatustoFilter)">
+          🔍 Filter Orders
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!--end filter orders code-->
+
+<!-- Loading Animation -->
+<div *ngIf="isLoading" class="d-flex justify-content-center align-items-center" style="height: 300px;">
+  <div class="text-center">
+    <i class="bi bi-search text-secondary loading-icon"></i>
+    <p class="text-muted mt-3">Searching Orders...</p>
+  </div>
+</div>
+
+<!-- Product List -->
+<div *ngIf="!isLoading">
+  <div class="container py-4">
+    <h2 class="mb-4 text-dark">🧾 Requested Orders</h2>
+
+    <div *ngFor="let order of filteredOrders" class="card bg-dark text-light mb-4 shadow border-secondary rounded-4">
+      <div class="card-body">
+        <!-- Order Header -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+          <div>
+            <h5 class="card-title mb-2">Order ID: #{{ order.orderId }}</h5>
+            <span class="badge bg-info text-dark me-2">Status: {{ order.status }}</span>
+          </div>
+          <small class="text-muted">Placed on: {{ order.createdAt | date: 'medium' }}</small>
+        </div>
+
+        <hr class="border-secondary">
+
+        <!-- Order Info -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <p><strong>📦 Shipping Address:</strong> {{ order.shippingAddress }}</p>
+            <p><strong>💰 Total:</strong> {{ order.totalAmount | currency:'INR' }}</p>
+            <p><strong>🧮 Quantity:</strong> {{ order.quantity }}</p>
+          </div>
+
+          <!-- Status Update -->
+          <div class="col-md-6">
+            <div class="d-flex flex-column gap-2">
+              <label for="statusSelect{{ order.orderId }}" class="form-label">Update Order Status</label>
+              <select class="form-select form-select-sm" id="statusSelect{{ order.orderId }}"
+                [disabled]="order.status === 'DELIVERED'" [(ngModel)]="orderStatusMap[order.orderId]">
+                <option *ngFor="let status of orderStatusOptions" [value]="status">
+                  {{ status }}
+                </option>
+              </select>
+
+              <button class="btn btn-outline-success btn-sm" (click)="updateOrderStatus(order)"
+                [disabled]="order.status == 'DELIVERED'">Update Order</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-secondary">
+
+        <!-- Actions -->
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button class="btn btn-outline-warning btn-sm" (click)="toggleProductView(order.orderId)">
+            <i class="bi bi-box-seam me-1"></i>
+            {{ selectedProductOrderId === order.orderId ? 'Hide Products' : 'View Products' }}
+          </button>
+
+          <button class="btn btn-outline-primary btn-sm" (click)="toggleUserView(order.orderId)">
+            <i class="bi bi-person-circle me-1"></i>
+            {{ selectedUserOrderId === order.orderId ? 'Hide User' : 'View User' }}
+          </button>
+
+
+          <button class="btn btn-outline-danger btn-sm ms-auto" [disabled]="cancelledOrders.has(order.orderId)"
+            data-bs-toggle="modal" data-bs-target="#cancelOrderModal" (click)="openCancelModal(order.orderId)">
+            <i class="bi bi-x-circle me-1"></i>
+            {{ cancelledOrders.has(order.orderId) ? 'Cancelled' : 'Cancel  Order' }}
+          </button>
+
+        </div>
+
+        <!-- Products Section -->
+        <div *ngIf="selectedProductOrderId === order.orderId" class="mt-3">
+          <h6 class="text-info">🧺 Products:</h6>
+          <div *ngFor="let product of order.product" class="bg-secondary bg-opacity-10 rounded px-3 py-2 mb-2">
+            <div class="fw-semibold">{{ product.name }} — {{ product.price | currency:'INR' }}</div>
+            <div class="text-white  small">{{ product.description }}</div>
+          </div>
+        </div>
+
+        <!-- User Info -->
+        <div *ngIf="selectedUserOrderId === order.orderId"
+          class="mt-3 bg-secondary bg-opacity-10 rounded px-3 py-2 mb-2">
+          <h6 class="text-info">👤 User Info:</h6>
+          <p class="mb-1"><strong>Name:</strong> {{ order.user.username }}</p>
+          <p class="mb-1"><strong>Email:</strong> {{ order.user.email }}</p>
+          <p class="mb-0"><strong>Mobile:</strong> {{ order.user.mobileNumber }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!isLoading && filteredOrders.length === 0" class="d-flex justify-content-center align-items-center my-5">
+  <div class="text-center p-4 bg-light border rounded shadow-sm" style="max-width: 400px;">
+    <h5 class="text-muted mb-2">🚫📦 There are no orders matching the selected status.</h5>
+  </div>
+</div>
+<!-- Cancel Confirmation Modal -->
+
+<div *ngIf="showdelModel" class="modal fade show d-block fade-scale-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light shadow-lg">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Confirm Delete
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cancelDelete()"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to cancel this order?</p>
+        <div class="text-end">
+          <button class="btn btn-danger me-2" [disabled]="isLoading" (click)="confirmCancelOrder()">
+            <ng-container *ngIf="!isdelLoading">
+              <i class="bi bi-trash me-2"></i>Yes, Cancel Order
+            </ng-container>
+            <ng-container *ngIf="isdelLoading">
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Cancelling..
+            </ng-container>
+          </button>
+          
+          <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

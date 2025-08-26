@@ -1,0 +1,63 @@
+<div *ngIf="isLoading" class="d-flex justify-content-center align-items-center" style="height: 300px;">
+  <div class="text-center">
+    <i class="bi bi-search text-secondary loading-icon"></i>
+    <p class="text-muted mt-3">Searching orders...</p>
+  </div>
+</div>
+
+<div *ngIf="!isLoading && userOrders.length === 0" class="text-center text-muted mt-5">
+  <i class="bi bi-emoji-frown display-4 text-secondary"></i>
+  <h4 class="mt-3">No orders found</h4>
+  <p>Looks like you haven't placed any orders yet.</p>
+</div>
+
+<div *ngIf="!isLoading && userOrders.length > 0 ">
+  <div class="container mt-4 text-light">
+    <h2 class="mb-4 text-center text-dark">📦 My Orders</h2>
+
+    <div *ngFor="let order of userOrders; let i = index"
+      class="card mb-4 bg-dark border border-secondary shadow-lg rounded-4">
+
+      <div class="card-body">
+        <div class="row g-4 align-items-start">
+
+          <!-- Left: Order Info -->
+          <div class="col-md-5 text-light" style="font-weight: 200;">
+            <h5 class="text-warning mb-2">🧾 Order #{{ order.orderId }}</h5>
+            <p class="mb-2"> <i class="bi bi-truck text-info me-2"></i><strong>Status:</strong> {{ order.status }}</p>
+            <p class="mb-2"> <i class="bi bi-geo-alt text-danger me-2"></i><strong>Address:</strong> {{
+              order.shippingAddress }}</p>
+            <p class="mb-2"> <i class="bi bi-currency-rupee text-success me-2"></i><strong>Total:</strong> {{
+              order.totalAmount | currency: 'INR' }}</p>
+            <p class="mb-0"> <i class="bi bi-calendar-event text-secondary me-2"></i><strong>Items:</strong> {{
+              order.product.length }}</p>
+          </div>
+
+          <!-- Right: Product List -->
+          <div class="col-md-7">
+            <h6 class="text-info mb-3">🛍️ Products</h6>
+            <div *ngIf="order.product.length > 0; else noProducts" class="d-flex flex-column gap-2"
+              style="max-height: 200px; overflow-y: auto;">
+              <div *ngFor="let product of order.product"
+                class="bg-secondary text-light rounded p-2 d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ product.name }}</strong><br>
+                  <small>{{ product.category }}</small>
+                </div>
+                <span class="fw-semibold">{{ product.price | currency:'INR' }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- No Products Fallback -->
+      <ng-template #noProducts>
+        <div class="text-muted">No products available in this order.</div>
+      </ng-template>
+
+    </div>
+  </div>
+
+</div>
